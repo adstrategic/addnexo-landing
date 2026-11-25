@@ -1,7 +1,33 @@
+import Script from "next/script"
+import { Suspense } from "react"
+
+import { GoogleAdsPageViews } from "@/components/GoogleAdsPageViews"
+import { GOOGLE_ADS_ID } from "@/lib/google-ads"
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return children
+  return (
+    <>
+      <Script id="google-ads-gtag" strategy="beforeInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          window.gtag = window.gtag || gtag;
+          gtag('js', new Date());
+          gtag('config', '${GOOGLE_ADS_ID}');
+        `}
+      </Script>
+      <Script
+        src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
+        strategy="beforeInteractive"
+      />
+      <Suspense fallback={null}>
+        <GoogleAdsPageViews />
+      </Suspense>
+      {children}
+    </>
+  )
 }

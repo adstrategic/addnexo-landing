@@ -10,6 +10,7 @@ import { useMemo, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { useTranslations } from "next-intl"
 
+import { openCalModal } from "@/components/CalBooking"
 import { LandingButton } from "@/components/landing-button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -19,7 +20,8 @@ import {
   createContactSchema,
   type ContactFormValues,
 } from "@/lib/contact-schema"
-import { INDUSTRY_OPTIONS } from "@/lib/site"
+import { createLeadTransactionId, trackLeadConversion } from "@/lib/google-ads"
+import { CAL_EMBED_URL, INDUSTRY_OPTIONS } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 const fieldInputClassName =
@@ -74,6 +76,7 @@ export default function ContactForm() {
         throw new Error("Request failed")
       }
 
+      await trackLeadConversion(createLeadTransactionId())
       router.push("/contact/thanks")
     } catch {
       setSubmitError(t("errors.submit"))
@@ -93,9 +96,11 @@ export default function ContactForm() {
             {t("immediateCal")}
           </span>
           <a
-            href="https://cal.com/adstrategic-mml9qb/30min"
-            target="_blank"
-            rel="noreferrer"
+            href={CAL_EMBED_URL}
+            onClick={(event) => {
+              event.preventDefault()
+              openCalModal("light")
+            }}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
           >
             Cal.com ↗

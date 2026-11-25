@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Calendar, MessageSquare } from "lucide-react"
 import { useTranslations } from "next-intl"
 
+import { CalInline, openCalModal } from "@/components/CalBooking"
 import ContactForm from "@/components/ContactForm"
 import { LandingButton } from "@/components/landing-button"
 import { Link } from "@/i18n/navigation"
@@ -106,16 +107,19 @@ export default function ContactPage() {
               <p className="border-b border-brand-dark/6 bg-muted/30 px-5 py-3 text-[0.85rem] font-semibold text-brand-dark">
                 {t("calendarLabel")}
               </p>
-              <iframe
-                src={CAL_EMBED_URL}
-                title={t("calendarLabel")}
-                className="h-[700px] w-full border-0"
-                loading="lazy"
-                allow="camera; microphone; fullscreen"
+              <CalInline
+                theme="light"
+                className="h-[700px] w-full overflow-auto"
               />
               <div className="border-t border-brand-dark/6 px-5 py-4 text-center">
                 <LandingButton asChild variant="outlineDark">
-                  <a href={CAL_EMBED_URL} target="_blank" rel="noreferrer">
+                  <a
+                    href={CAL_EMBED_URL}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      openCalModal("light")
+                    }}
+                  >
                     {t("calendarOpen")}
                   </a>
                 </LandingButton>

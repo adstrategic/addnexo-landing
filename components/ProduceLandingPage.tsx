@@ -7,7 +7,6 @@ import {
   Calendar,
   CheckCircle2,
   ChevronDown,
-  ExternalLink,
   Home,
   MessageSquareText,
   Mic,
@@ -20,6 +19,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
 import { useLocale, useTranslations } from "next-intl"
 
+import { CalInline, openCalModal } from "@/components/CalBooking"
 import FeatureMarquee from "@/components/FeatureMarquee"
 import { LandingButton } from "@/components/landing-button"
 import VideoModal from "@/components/VideoModal"
@@ -31,18 +31,12 @@ import {
   createDiagnosticSchema,
   type DiagnosticFormValues,
 } from "@/lib/contact-schema"
+import { createLeadTransactionId, trackLeadConversion } from "@/lib/google-ads"
 import { container } from "@/lib/landing-styles"
+import { CAL_EMBED_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 export type HeroVariantKey = "cost" | "excel" | "erp" | "voice"
-
-declare global {
-  interface Window {
-    dataLayer?: Array<Record<string, unknown>>
-    gtag?: (...args: unknown[]) => void
-    fbq?: (...args: unknown[]) => void
-  }
-}
 
 type ReceiptLine = {
   label: string
@@ -82,27 +76,10 @@ type FaqItem = {
   a: string
 }
 
-function fireConversionEvent(variant: HeroVariantKey, company: string) {
+function fireConversionEvent(variant: HeroVariantKey) {
   if (typeof window === "undefined") return
 
-  const payload = {
-    event: "form_submit",
-    form_id: "produce_diagnostic_call",
-    landing_variant: variant,
-    company_name: company,
-    timestamp: new Date().toISOString(),
-  }
-
-  window.dataLayer = window.dataLayer || []
-  window.dataLayer.push(payload)
-
-  if (typeof window.gtag === "function") {
-    window.gtag("event", "form_submit", {
-      event_category: "lead",
-      event_label: `produce_${variant}`,
-      value: 90,
-    })
-  }
+  void trackLeadConversion(createLeadTransactionId())
 
   if (typeof window.fbq === "function") {
     window.fbq("trackCustom", "form_submit", {
@@ -110,8 +87,6 @@ function fireConversionEvent(variant: HeroVariantKey, company: string) {
       variant,
     })
   }
-
-  window.dispatchEvent(new CustomEvent("form_submit", { detail: payload }))
 }
 
 export default function ProduceLandingPage({
@@ -225,7 +200,7 @@ export default function ProduceLandingPage({
         throw new Error("Submission failed")
       }
 
-      fireConversionEvent(variant, values.company)
+      fireConversionEvent(variant)
       setIsSuccess(true)
     } catch {
       setSubmitError(t("finalCta.form.errors.submit"))
@@ -1624,22 +1599,20 @@ export default function ProduceLandingPage({
                         {t("finalCta.immediateBookingNotice")}
                       </p>
                       <a
-                        href="https://cal.com/adstrategic-mml9qb/30min"
-                        target="_blank"
-                        rel="noreferrer"
+                        href={CAL_EMBED_URL}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          openCalModal("dark")
+                        }}
                         className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand-cyan px-4 py-2 text-xs font-bold text-brand-dark transition-opacity hover:opacity-90"
                       >
                         {t("finalCta.immediateBookingButton")}
-                        <ExternalLink className="size-3.5" />
                       </a>
                     </div>
                     <div className="overflow-hidden rounded-xl border border-white/10 bg-[#090f1d]">
-                      <iframe
-                        src="https://cal.com/adstrategic-mml9qb/30min"
-                        title="Cal.com Booking"
-                        className="h-[600px] w-full border-0"
-                        loading="lazy"
-                        allow="camera; microphone; fullscreen"
+                      <CalInline
+                        theme="dark"
+                        className="h-[600px] w-full overflow-auto"
                       />
                     </div>
                   </div>
@@ -1661,13 +1634,14 @@ export default function ProduceLandingPage({
                         {t("finalCta.successCalPrompt")}
                       </p>
                       <a
-                        href="https://cal.com/adstrategic-mml9qb/30min"
-                        target="_blank"
-                        rel="noreferrer"
+                        href={CAL_EMBED_URL}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          openCalModal("dark")
+                        }}
                         className="mt-3 inline-flex items-center gap-2 rounded-lg bg-brand-cyan px-5 py-2.5 text-xs font-bold text-brand-dark transition-opacity hover:opacity-90 sm:text-sm"
                       >
                         {t("finalCta.successCalButton")}
-                        <ExternalLink className="size-4" />
                       </a>
                     </div>
                   </div>
@@ -1679,13 +1653,14 @@ export default function ProduceLandingPage({
                         {t("finalCta.immediateBookingNotice")}
                       </span>
                       <a
-                        href="https://cal.com/adstrategic-mml9qb/30min"
-                        target="_blank"
-                        rel="noreferrer"
+                        href={CAL_EMBED_URL}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          openCalModal("dark")
+                        }}
                         className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-cyan px-3.5 py-1.5 text-xs font-bold text-brand-dark transition-opacity hover:opacity-90"
                       >
                         {t("finalCta.immediateBookingButton")}
-                        <ExternalLink className="size-3.5" />
                       </a>
                     </div>
 

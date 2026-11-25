@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl"
 
+import { CalInline, openCalModal } from "@/components/CalBooking"
 import { LandingButton } from "@/components/landing-button"
 import { Link } from "@/i18n/navigation"
 import { container, sectionTitle } from "@/lib/landing-styles"
@@ -32,18 +33,21 @@ export default function ThanksPage() {
           <p className="border-b border-brand-dark/6 bg-muted/50 px-4 py-3 text-[0.85rem] font-semibold text-brand-dark">
             {t("calendarLabel")}
           </p>
-          <iframe
-            src={CAL_EMBED_URL}
-            title={t("calendarLabel")}
-            className="h-[700px] w-full border-0"
-            loading="lazy"
-            allow="camera; microphone; fullscreen"
+          <CalInline
+            theme="light"
+            className="h-[700px] w-full overflow-auto"
           />
         </div>
 
         <div className="mt-8">
           <LandingButton asChild variant="outlineDark">
-            <a href={CAL_EMBED_URL} target="_blank" rel="noreferrer">
+            <a
+              href={CAL_EMBED_URL}
+              onClick={(event) => {
+                event.preventDefault()
+                openCalModal("light")
+              }}
+            >
               {t("calendarLabel")}
             </a>
           </LandingButton>

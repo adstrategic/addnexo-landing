@@ -1,9 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Calendar, ExternalLink, Mic, Play, Video, X } from "lucide-react"
+import { Calendar, Mic, Play, Video, X } from "lucide-react"
 import { useLocale } from "next-intl"
 
+import { openCalModal } from "@/components/CalBooking"
+import { CAL_EMBED_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 interface VideoModalProps {
@@ -174,14 +176,15 @@ export default function VideoModal({
               : "ADDNEXO — Operating & Financial System"}
           </span>
           <a
-            href="https://cal.com/adstrategic-mml9qb/30min"
-            target="_blank"
-            rel="noreferrer"
+            href={CAL_EMBED_URL}
+            onClick={(event) => {
+              event.preventDefault()
+              openCalModal("dark")
+            }}
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-cyan px-3 py-1.5 font-bold text-brand-dark transition-opacity hover:opacity-90"
           >
             <Calendar className="size-3.5" aria-hidden="true" />
             {isEs ? "Agendar en Cal.com" : "Book on Cal.com"}
-            <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
         </div>
       </div>
