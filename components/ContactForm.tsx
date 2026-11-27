@@ -76,7 +76,10 @@ export default function ContactForm() {
         throw new Error("Request failed")
       }
 
-      await trackLeadConversion(createLeadTransactionId())
+      await trackLeadConversion(createLeadTransactionId(), {
+        email: values.email,
+        phone: values.phone,
+      })
       router.push("/contact/thanks")
     } catch {
       setSubmitError(t("errors.submit"))

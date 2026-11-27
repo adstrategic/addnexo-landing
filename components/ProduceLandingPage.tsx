@@ -76,10 +76,11 @@ type FaqItem = {
   a: string
 }
 
-function fireConversionEvent(variant: HeroVariantKey) {
+function fireConversionEvent(variant: HeroVariantKey, contact: string) {
   if (typeof window === "undefined") return
 
-  void trackLeadConversion(createLeadTransactionId())
+  const user = contact.includes("@") ? { email: contact } : { phone: contact }
+  void trackLeadConversion(createLeadTransactionId(), user)
 
   if (typeof window.fbq === "function") {
     window.fbq("trackCustom", "form_submit", {
@@ -200,7 +201,7 @@ export default function ProduceLandingPage({
         throw new Error("Submission failed")
       }
 
-      fireConversionEvent(variant)
+      fireConversionEvent(variant, values.contact)
       setIsSuccess(true)
     } catch {
       setSubmitError(t("finalCta.form.errors.submit"))

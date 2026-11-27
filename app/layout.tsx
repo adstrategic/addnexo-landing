@@ -17,7 +17,7 @@ export default function RootLayout({
           function gtag(){dataLayer.push(arguments);}
           window.gtag = window.gtag || gtag;
           gtag('js', new Date());
-          gtag('config', '${GOOGLE_ADS_ID}');
+          gtag('config', '${GOOGLE_ADS_ID}', {'allow_enhanced_conversions': true});
         `}
       </Script>
       <Script

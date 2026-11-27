@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation"
 import { useEffect, useRef } from "react"
 
-import { GOOGLE_ADS_ID } from "@/lib/google-ads"
+import { GOOGLE_ADS_ID, googleAdsConfig } from "@/lib/google-ads"
 
 /**
  * The first pageview is sent by gtag('config'). Later client navigations
@@ -26,10 +26,14 @@ export function GoogleAdsPageViews() {
 
     const pagePath = query ? `${pathname}?${query}` : pathname
 
-    window.gtag("config", GOOGLE_ADS_ID, {
-      page_path: pagePath,
-      page_location: window.location.href,
-    })
+    window.gtag(
+      "config",
+      GOOGLE_ADS_ID,
+      googleAdsConfig({
+        page_path: pagePath,
+        page_location: window.location.href,
+      })
+    )
   }, [pathname, query])
 
   return null

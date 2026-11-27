@@ -19,6 +19,24 @@ const CONVERSION_CURRENCY = "COP"
 const EVENT_TIMEOUT_MS = 2000
 const DEDUPE_STORAGE_KEY = "addnexo_ads_lead_ids"
 
+/**
+ * Required for enhanced conversions with the Google tag.
+ * https://support.google.com/google-ads/answer/13258081
+ */
+export function googleAdsConfig(
+  extra?: Record<string, unknown>
+): Record<string, unknown> {
+  return {
+    allow_enhanced_conversions: true,
+    ...extra,
+  }
+}
+
+export type LeadUserData = {
+  email?: string
+  phone?: string
+}
+
 declare global {
   interface Window {
     dataLayer?: unknown[]
@@ -63,7 +81,36 @@ function installGtagStub() {
   const send: NonNullable<Window["gtag"]> = gtag
   window.gtag = send
   send?.("js", new Date())
-  send?.("config", GOOGLE_ADS_ID)
+  send?.("config", GOOGLE_ADS_ID, googleAdsConfig())
+}
+
+function normalizeEmail(value?: string): string | undefined {
+  const email = value?.trim().toLowerCase()
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return undefined
+  return email
+}
+
+/**
+ * Google expects E.164 (+country code). Numbers without a country code
+ * are omitted instead of guessing one.
+ */
+function normalizePhone(value?: string): string | undefined {
+  if (!value) return undefined
+  const trimmed = value.trim()
+  const digits = trimmed.replace(/\D/g, "")
+  if (digits.length < 8 || digits.length > 15) return undefined
+  if (trimmed.startsWith("+") || digits.length >= 11) return `+${digits}`
+  return undefined
+}
+
+function buildUserData(user?: LeadUserData): Record<string, string> | undefined {
+  if (!user) return undefined
+  const email = normalizeEmail(user.email)
+  const phone = normalizePhone(user.phone)
+  const data: Record<string, string> = {}
+  if (email) data.email = email
+  if (phone) data.phone_number = phone
+  return Object.keys(data).length > 0 ? data : undefined
 }
 
 /**
@@ -71,7 +118,10 @@ function installGtagStub() {
  * or after 2s so a following navigation is not blocked.
  * https://developers.google.com/tag-platform/devguides/gtag-integration
  */
-export function trackLeadConversion(transactionId: string): Promise<void> {
+export function trackLeadConversion(
+  transactionId: string,
+  user?: LeadUserData
+): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve()
 
   const id = toTransactionId(transactionId)
@@ -89,6 +139,11 @@ export function trackLeadConversion(transactionId: string): Promise<void> {
     }
 
     window.setTimeout(finish, EVENT_TIMEOUT_MS)
+
+    const userData = buildUserData(user)
+    if (userData) {
+      window.gtag?.("set", "user_data", userData)
+    }
 
     window.gtag?.("event", "conversion", {
       send_to: GOOGLE_ADS_LEAD_SEND_TO,

@@ -15,6 +15,12 @@ type CalBookingEvent = {
   detail?: {
     data?: {
       uid?: string
+      email?: string
+      attendees?: Array<{ email?: string }>
+      booking?: {
+        email?: string
+        attendees?: Array<{ email?: string }>
+      }
     }
   }
 }
@@ -71,8 +77,22 @@ function bookingTransactionId(uid?: string): string {
   return cleaned.length >= 4 ? cleaned : createLeadTransactionId()
 }
 
+function bookingEmail(event: CalBookingEvent): string | undefined {
+  const data = event.detail?.data
+  return (
+    data?.email ||
+    data?.attendees?.find((attendee) => attendee.email)?.email ||
+    data?.booking?.email ||
+    data?.booking?.attendees?.find((attendee) => attendee.email)?.email
+  )
+}
+
 function onBookingSuccessful(event: CalBookingEvent) {
-  void trackLeadConversion(bookingTransactionId(event.detail?.data?.uid))
+  const email = bookingEmail(event)
+  void trackLeadConversion(
+    bookingTransactionId(event.detail?.data?.uid),
+    email ? { email } : undefined
+  )
 }
 
 function ensureCal() {
