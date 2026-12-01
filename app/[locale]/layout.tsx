@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 
 import "../globals.css"
 import { getSiteUrl } from "@/lib/email-brand"
+import { META_PIXEL_ID } from "@/lib/meta-pixel"
 import { routing } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 
@@ -66,6 +67,17 @@ export default async function LocaleLayout({ children, params }: Props) {
       )}
     >
       <body>
+        <noscript>
+          {/* Meta requires this exact 1x1 request. next/image would rewrite it. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt=""
+            height={1}
+            width={1}
+            style={{ display: "none" }}
+            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+          />
+        </noscript>
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>

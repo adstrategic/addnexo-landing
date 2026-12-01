@@ -9,6 +9,8 @@
  * https://developers.google.com/tag-platform/gtagjs/reference/parameters
  */
 
+import { trackMetaLead } from "@/lib/meta-pixel"
+
 export const GOOGLE_ADS_ID = "AW-18558699709"
 
 export const GOOGLE_ADS_LEAD_SEND_TO =
@@ -144,6 +146,8 @@ export function trackLeadConversion(
     if (userData) {
       window.gtag?.("set", "user_data", userData)
     }
+
+    trackMetaLead(id)
 
     window.gtag?.("event", "conversion", {
       send_to: GOOGLE_ADS_LEAD_SEND_TO,
