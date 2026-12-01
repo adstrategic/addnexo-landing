@@ -6,7 +6,7 @@ import { notFound } from "next/navigation"
 
 import "../globals.css"
 import { getSiteUrl } from "@/lib/email-brand"
-import { META_PIXEL_ID } from "@/lib/meta-pixel"
+import { META_PIXEL_ID, META_PIXEL_SCRIPT } from "@/lib/meta-pixel"
 import { routing } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 
@@ -66,6 +66,13 @@ export default async function LocaleLayout({ children, params }: Props) {
         "font-sans"
       )}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: META_PIXEL_SCRIPT,
+          }}
+        />
+      </head>
       <body>
         <noscript>
           {/* Meta requires this exact 1x1 request. next/image would rewrite it. */}
