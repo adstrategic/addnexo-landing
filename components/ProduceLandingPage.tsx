@@ -90,6 +90,7 @@ export default function ProduceLandingPage({
 }) {
   const t = useTranslations("produce")
   const tNavbar = useTranslations("navbar")
+  const tFooter = useTranslations("footer")
   const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
@@ -103,8 +104,17 @@ export default function ProduceLandingPage({
   const [ctaMode, setCtaMode] = useState<"form" | "calendar">("form")
   const [voiceMuted, setVoiceMuted] = useState(true)
   const [landingsOpen, setLandingsOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [mobileLandingsOpen, setMobileLandingsOpen] = useState(false)
   const voiceVideoRef = useRef<HTMLVideoElement>(null)
   const landingsDropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : ""
+    return () => {
+      document.body.style.overflow = ""
+    }
+  }, [mobileMenuOpen])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -115,8 +125,18 @@ export default function ProduceLandingPage({
         setLandingsOpen(false)
       }
     }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setLandingsOpen(false)
+        setMobileMenuOpen(false)
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
+    document.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener("keydown", handleKeyDown)
+    }
   }, [])
 
   const toggleLanguage = () => {
@@ -223,7 +243,7 @@ export default function ProduceLandingPage({
             "flex h-full items-center justify-between gap-2 px-3.5 sm:gap-4 sm:px-8"
           )}
         >
-          <div className="flex items-center gap-2 sm:gap-3.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <Link
               href="/produce"
               className="shrink-0 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-brand-cyan"
@@ -235,28 +255,28 @@ export default function ProduceLandingPage({
                 width={150}
                 height={44}
                 style={{ width: "auto" }}
-                className="h-7 w-auto object-contain sm:h-10"
+                className="h-6 w-auto object-contain sm:h-9 xl:h-10"
                 priority
               />
             </Link>
 
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-brand-cyan/50 hover:bg-white/10 hover:text-white sm:px-3.5 sm:py-2"
+              aria-label={t("nav.home")}
+              className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold whitespace-nowrap text-slate-200 transition-colors hover:border-brand-cyan/50 hover:bg-white/10 hover:text-white lg:inline-flex"
             >
-              <Home className="size-3.5 text-brand-cyan" aria-hidden="true" />
-              <span className="hidden sm:inline">{t("nav.home")}</span>
-              <span className="sm:hidden">{t("nav.homeShort")}</span>
+              <Home className="size-3.5 shrink-0 text-brand-cyan" aria-hidden="true" />
+              <span>{t("nav.home")}</span>
             </Link>
 
-            {/* Desplegable de Landings en las páginas de conversión */}
-            <div className="relative" ref={landingsDropdownRef}>
+            {/* Desplegable de Landings en las páginas de conversión (Desktop) */}
+            <div className="relative hidden shrink-0 lg:block" ref={landingsDropdownRef}>
               <button
                 type="button"
                 onClick={() => setLandingsOpen((prev) => !prev)}
                 aria-expanded={landingsOpen}
                 aria-haspopup="true"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-brand-cyan/50 hover:bg-white/10 hover:text-white sm:px-3 sm:py-2"
+                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-1.5 text-xs font-semibold whitespace-nowrap text-slate-200 transition-colors hover:border-brand-cyan/50 hover:bg-white/10 hover:text-white sm:px-3 sm:py-2"
               >
                 <span>{tNavbar("landings")}</span>
                 <ChevronDown
@@ -269,7 +289,7 @@ export default function ProduceLandingPage({
               </button>
 
               {landingsOpen && (
-                <div className="absolute top-[calc(100%+10px)] left-0 z-50 w-68 rounded-xl border border-white/15 bg-[#0a1326] p-2 shadow-[0_24px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:w-72">
+                <div className="absolute top-[calc(100%+10px)] left-0 z-50 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-white/15 bg-[#0a1326] p-2 shadow-[0_24px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:w-72">
                   <div className="px-3 py-1.5 text-[0.7rem] font-bold tracking-[0.08em] text-brand-cyan uppercase">
                     {tNavbar("landingsDropdown.title")}
                   </div>
@@ -330,41 +350,41 @@ export default function ProduceLandingPage({
 
           <nav
             aria-label="Page sections"
-            className="hidden items-center gap-6 xl:flex"
+            className="hidden items-center gap-4 2xl:flex 2xl:gap-6"
           >
             <a
               href="#voice-superpower"
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-brand-cyan"
+              className="whitespace-nowrap text-sm font-medium text-slate-300 transition-colors hover:text-brand-cyan"
             >
               {t("nav.voice")}
             </a>
             <a
               href="#landed-cost-problem"
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-white"
+              className="whitespace-nowrap text-sm font-medium text-slate-300 transition-colors hover:text-white"
             >
               {t("nav.problem")}
             </a>
             <a
               href="#parallel-flows"
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-white"
+              className="whitespace-nowrap text-sm font-medium text-slate-300 transition-colors hover:text-white"
             >
               {t("nav.howItWorks")}
             </a>
             <a
               href="#pricing"
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-white"
+              className="whitespace-nowrap text-sm font-medium text-slate-300 transition-colors hover:text-white"
             >
               {t("nav.pricing")}
             </a>
             <a
               href="#faq"
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-white"
+              className="whitespace-nowrap text-sm font-medium text-slate-300 transition-colors hover:text-white"
             >
               {t("nav.faq")}
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={toggleLanguage}
@@ -376,18 +396,198 @@ export default function ProduceLandingPage({
             <LandingButton
               asChild
               variant="navCta"
-              className="px-3 py-1.5 text-xs whitespace-nowrap sm:px-5 sm:py-2.5 sm:text-sm"
+              className="px-3 py-1.5 text-xs whitespace-nowrap sm:px-4 sm:py-2 sm:text-sm"
             >
               <a href="#diagnostic-call" onClick={scrollToDiagnostic}>
-                <span className="hidden md:inline">{t("nav.cta")}</span>
-                <span className="md:hidden">
+                <span className="hidden lg:inline">{t("nav.cta")}</span>
+                <span className="lg:hidden">
                   {locale === "es" ? "Diagnóstico" : "Book Call"}
                 </span>
               </a>
             </LandingButton>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Menu"
+              aria-expanded={mobileMenuOpen}
+              className={cn(
+                "flex h-9 w-9 flex-col items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 p-1.5 transition-colors hover:bg-white/10 lg:hidden",
+                mobileMenuOpen &&
+                  "[&>span:nth-child(1)]:translate-y-[8px] [&>span:nth-child(1)]:rotate-45 [&>span:nth-child(2)]:opacity-0 [&>span:nth-child(3)]:-translate-y-[8px] [&>span:nth-child(3)]:-rotate-45"
+              )}
+            >
+              <span className="block h-0.5 w-5 origin-center rounded-sm bg-white transition-[transform,opacity] duration-300" />
+              <span className="block h-0.5 w-5 origin-center rounded-sm bg-white transition-[transform,opacity] duration-300" />
+              <span className="block h-0.5 w-5 origin-center rounded-sm bg-white transition-[transform,opacity] duration-300" />
+            </button>
           </div>
         </div>
       </header>
+
+      {/* Full-Viewport Translucent Glass Mobile/Tablet Menu for Landing Pages */}
+      <div
+        className={cn(
+          "fixed inset-x-0 top-[72px] bottom-0 z-40 overflow-y-auto bg-[#040812]/78 backdrop-blur-2xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden",
+          mobileMenuOpen
+            ? "pointer-events-auto translate-y-0 opacity-100"
+            : "pointer-events-none -translate-y-3 opacity-0"
+        )}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <nav
+          aria-label="Mobile landing navigation"
+          className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-6 py-8"
+        >
+          <div className="flex flex-col gap-1.5 rounded-2xl border border-white/12 bg-[#0b1326]/75 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+            <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base font-semibold text-white transition-colors hover:border-brand-cyan/40 hover:bg-white/10"
+            >
+              <Home className="size-4 text-brand-cyan" aria-hidden="true" />
+              <span>{t("nav.home")}</span>
+            </Link>
+
+            <a
+              href="#voice-superpower"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-white/10 hover:text-brand-cyan"
+            >
+              {t("nav.voice")}
+            </a>
+            <a
+              href="#landed-cost-problem"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-white/10 hover:text-brand-cyan"
+            >
+              {t("nav.problem")}
+            </a>
+            <a
+              href="#parallel-flows"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-white/10 hover:text-brand-cyan"
+            >
+              {t("nav.howItWorks")}
+            </a>
+            <a
+              href="#pricing"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-white/10 hover:text-brand-cyan"
+            >
+              {t("nav.pricing")}
+            </a>
+            <a
+              href="#faq"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-white/10 hover:text-brand-cyan"
+            >
+              {t("nav.faq")}
+            </a>
+
+            {/* Mobile Landings Switcher */}
+            <div className="border-t border-white/10 pt-1.5">
+              <button
+                type="button"
+                onClick={() => setMobileLandingsOpen((prev) => !prev)}
+                aria-expanded={mobileLandingsOpen}
+                className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-base font-semibold text-brand-cyan transition-colors hover:bg-white/10"
+              >
+                <span>{tNavbar("landings")}</span>
+                <ChevronDown
+                  className={cn(
+                    "size-4 transition-transform duration-200",
+                    mobileLandingsOpen && "rotate-180"
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {mobileLandingsOpen && (
+                <div className="mt-1 flex flex-col gap-1 rounded-xl border border-white/10 bg-[#060c1b]/80 p-2">
+                  <Link
+                    href="/produce?v=cost"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setMobileLandingsOpen(false)
+                    }}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white",
+                      variant === "cost"
+                        ? "bg-brand-cyan/15 font-bold text-brand-cyan"
+                        : "text-slate-200"
+                    )}
+                  >
+                    {tNavbar("landingsDropdown.variantCost")}
+                  </Link>
+                  <Link
+                    href="/produce?v=excel"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setMobileLandingsOpen(false)
+                    }}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white",
+                      variant === "excel"
+                        ? "bg-brand-cyan/15 font-bold text-brand-cyan"
+                        : "text-slate-200"
+                    )}
+                  >
+                    {tNavbar("landingsDropdown.variantExcel")}
+                  </Link>
+                  <Link
+                    href="/produce?v=erp"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setMobileLandingsOpen(false)
+                    }}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white",
+                      variant === "erp"
+                        ? "bg-brand-cyan/15 font-bold text-brand-cyan"
+                        : "text-slate-200"
+                    )}
+                  >
+                    {tNavbar("landingsDropdown.variantErp")}
+                  </Link>
+                  <Link
+                    href="/produce?v=voice"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setMobileLandingsOpen(false)
+                    }}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10 hover:text-white",
+                      variant === "voice"
+                        ? "bg-brand-cyan/15 font-bold text-brand-cyan"
+                        : "text-brand-cyan"
+                    )}
+                  >
+                    {tNavbar("landingsDropdown.variantVoice")}
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-3 border-t border-white/10 pt-4">
+              <LandingButton
+                asChild
+                variant="lime"
+                className="w-full justify-center py-3 text-base font-bold"
+              >
+                <a
+                  href="#diagnostic-call"
+                  onClick={(e) => {
+                    setMobileMenuOpen(false)
+                    scrollToDiagnostic(e)
+                  }}
+                >
+                  {t("nav.cta")}
+                </a>
+              </LandingButton>
+            </div>
+          </div>
+        </nav>
+      </div>
 
       <main>
         {/* 1. HERO (3 Interchangeable Variants via ?v=cost | ?v=excel | ?v=erp + Unified Hero Video) */}
@@ -1835,13 +2035,25 @@ export default function ProduceLandingPage({
             />
             <span>© {new Date().getFullYear()} ADDSTRATEGIC LLC</span>
           </div>
-          <div className="flex flex-col items-center gap-2.5 sm:flex-row sm:gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 sm:justify-end">
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 font-medium text-slate-200 transition-colors hover:text-brand-cyan"
             >
               <Home className="size-3.5 text-brand-cyan" aria-hidden="true" />
               {t("nav.home")}
+            </Link>
+            <Link
+              href="/privacy"
+              className="text-slate-300 transition-colors hover:text-brand-cyan"
+            >
+              {tFooter("links.privacy")}
+            </Link>
+            <Link
+              href="/terms"
+              className="text-slate-300 transition-colors hover:text-brand-cyan"
+            >
+              {tFooter("links.terms")}
             </Link>
             <a
               href="mailto:adstrategicbusiness@gmail.com"

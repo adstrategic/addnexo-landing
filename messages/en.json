@@ -7,7 +7,11 @@
     "thanksTitle": "Demo Request Received | ADDNEXO",
     "thanksDesc": "Thank you for requesting an ADDNEXO demo. Schedule your discovery call.",
     "produceTitle": "ADDNEXO | Operating & Financial System for Wholesale Produce Distributors",
-    "produceDesc": "Know your true landed cost per lot before you price the load. Built for $5M–$100M US wholesale fresh produce distributors. Book a free 15-minute diagnostic call."
+    "produceDesc": "Know your true landed cost per lot before you price the load. Built for $5M–$100M US wholesale fresh produce distributors. Book a free 15-minute diagnostic call.",
+    "privacyTitle": "Privacy Policy | ADDNEXO by ADDSTRATEGIC LLC",
+    "privacyDesc": "How ADDSTRATEGIC LLC protects your distribution, supplier, customer, landed-cost, voice, and AI operational records in ADDNEXO.",
+    "termsTitle": "Terms of Service | ADDNEXO by ADDSTRATEGIC LLC",
+    "termsDesc": "Commercial SaaS Terms of Service governing the use of ADDNEXO, operated by ADDSTRATEGIC LLC."
   },
   "navbar": {
     "flow": "Flow",

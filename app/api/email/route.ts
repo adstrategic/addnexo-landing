@@ -94,17 +94,17 @@ export async function POST(request: Request) {
   const emailsToSend = [
     ...(resolvedEmail
       ? [
-          {
-            from: `ADDNEXO <${EMAIL_FROM}>`,
-            to: [resolvedEmail],
-            subject:
-              source === "produce-diagnostic"
-                ? "Your 15-minute ADDNEXO diagnostic call"
-                : "Thanks for requesting an ADDNEXO demo",
-            react: WelcomeEmail({ userFirstName: name }),
-            attachments: [logoAttachment],
-          },
-        ]
+        {
+          from: `ADDNEXO <${EMAIL_FROM}>`,
+          to: [resolvedEmail],
+          subject:
+            source === "produce-diagnostic"
+              ? "Your 15-minute ADDNEXO diagnostic call"
+              : "Thanks for requesting an ADDNEXO demo",
+          react: WelcomeEmail({ userFirstName: name }),
+          attachments: [logoAttachment],
+        },
+      ]
       : []),
     {
       from: `ADDNEXO Website <${EMAIL_FROM}>`,

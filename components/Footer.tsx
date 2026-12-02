@@ -23,8 +23,8 @@ function getFooterLinks(t: ReturnType<typeof useTranslations>) {
       { label: t("footer.links.demo"), href: "/contact" as const },
     ],
     [t("footer.col3")]: [
-      { label: t("footer.links.privacy"), href: "#" },
-      { label: t("footer.links.terms"), href: "#" },
+      { label: t("footer.links.privacy"), href: "/privacy" as const },
+      { label: t("footer.links.terms"), href: "/terms" as const },
     ],
   }
 }
